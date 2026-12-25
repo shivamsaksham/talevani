@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your Talevani account</title><link rel="icon" href="icon.png">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;font:17px/1.6 system-ui,sans-serif;color:#e9edf7;background:#0f1730}main{max-width:620px;margin:auto;padding:56px 24px}h1{font-size:2rem;line-height:1.15;letter-spacing:-.02em}h2{font-size:1.1rem;margin-top:2em}a{color:#ffcb5e}#google{min-height:44px;color-scheme:light}#confirm button{font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:12px;background:#ff8f85;color:#2b0906;cursor:pointer}#confirm button:disabled{opacity:.6}#status{min-height:1.6em;font-weight:600}</style></head><body><main>
+<h1>Delete your Talevani account</h1>
+<p>Talevani is an Android app by RKJDEV Labs. You can delete your account here, even if you no longer have the app.</p>
+<h2>What is deleted</h2>
+<p>The scrambled version of your Google account ID, your record of AI minutes used, and the scrambled codes for passages you've heard. You're signed out on every phone. This can't be undone.</p>
+<h2>What isn't</h2>
+<p>PDFs and saved audio on your phone stay there until you uninstall the app. Finished audio on our service isn't linked to your account. Each installation's security key and its own count of AI minutes are kept to prevent misuse.</p>
+<h2>Sign in to continue</h2>
+<div id="google"></div><noscript>This page needs JavaScript.</noscript>
+<div id="confirm" hidden><p>You're signed in. Delete this account's Talevani data?</p><button type="button">Delete my account</button></div>
+<p id="status" role="status"></p>
+<p>Can't sign in? Email <a href="mailto:rajankrishnan909@gmail.com">rajankrishnan909@gmail.com</a>. <a href="privacy.html">Privacy policy</a></p>
+</main>
+<script>
+  const $ = (s) => document.querySelector(s), say = (t) => { $("#status").textContent = t; };
+  let token = "";
+  function ready() {
+    google.accounts.id.initialize({
+      client_id: "406660557150-3chu6i8vu7vs6okppankvj38mb0ibd6d.apps.googleusercontent.com",
+      nonce: "delete-account." + crypto.randomUUID(),
+      callback: (r) => { token = r.credential; $("#google").hidden = true; $("#confirm").hidden = false; say(""); },
+    });
+    google.accounts.id.renderButton($("#google"), { theme: "outline", size: "large", text: "continue_with" });
+  }
+  $("#confirm button").onclick = async (e) => {
+    e.target.disabled = true; say("Deleting…");
+    try {
+      const res = await fetch("https://kathan-voice.shivamsaksham2147.workers.dev/api/delete-account", { method: "POST", body: JSON.stringify({ token }) });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.message || out.error || "");
+      $("#confirm").hidden = true; say("Done. Your Talevani account has been deleted.");
+    } catch (x) { e.target.disabled = false; say("That didn't work. Reload the page and try again. " + (x.message || "")); }
+  };
+</script>
+<script src="https://accounts.google.com/gsi/client" async onload="ready()" onerror="say('Google sign-in could not load. Check your connection and reload.')"></script>
+</body></html>
